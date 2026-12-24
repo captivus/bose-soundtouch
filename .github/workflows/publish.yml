@@ -10,6 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.0"
       - name: Verify tag matches package version
         run: |
           TAG="${GITHUB_REF_NAME#v}"
@@ -19,6 +21,13 @@ jobs:
             exit 1
           fi
       - run: uv build
+      - name: Verify source distribution uses pax
+        env:
+          PAX_CHECK_URL: https://raw.githubusercontent.com/captivus/chrome-agent/b12bc6a2b59c91eaa52cfb969c745c25dce14b43/scripts/check-sdist-pax.py
+        run: |
+          curl --fail --silent --show-error --location "$PAX_CHECK_URL" \
+            --output "$RUNNER_TEMP/check-sdist-pax.py"
+          python3 "$RUNNER_TEMP/check-sdist-pax.py" dist/*.tar.gz
       - uses: actions/upload-artifact@v7
         with:
           name: dist
